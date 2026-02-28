@@ -1,7 +1,6 @@
 Diagnostics:
-  Suppress: '*'
-
+  Suppress:
+    - pp_hash_error
+    - fatal_too_many_errors
 CompileFlags:
-  Add: [-I/home/christian/tools/gbdk/include]
-  Add: -ferror-limit=0
-
+  Add: [-I/home/christian/tools/gbdk/include, -DUSE_SFR_FOR_REG]

@@ -1,2 +1,4 @@
 -I/home/christian/tools/gbdk/include
 -DUSE_SFR_FOR_REG
+-D__PORT_sm83
+-D__TARGET_gb

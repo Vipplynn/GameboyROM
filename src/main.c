@@ -7,5 +7,6 @@ int main(void) {
     while(1) {
         // Essential: Keeps your game synced with the screen hardware.
         wait_vbl_done();
+        int x; 
     }
 }

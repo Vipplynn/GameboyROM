@@ -3,17 +3,34 @@ export GBDK = /home/christian/tools/gbdk/
 
 # 2. Tools
 CC = $(GBDK)bin/lcc
+PYTHON = python3
 
-# 3. Project Files
+# 3. Directory Structure
+SRCDIR = src
+OBJDIR = obj
+INCDIR = include
+ASSETDIR = assets
+BINDIR = bin
+
+# 4. Project Files
 PROJECT_NAME = my_game
-C_FILES = main.c
+C_FILES = $(SRCDIR)/main.c
+# This automatically creates the output filename in the bin folder
+TARGET = $(BINDIR)/$(PROJECT_NAME).gb
 
-# 4. Build Rules
-all: $(PROJECT_NAME).gb
+# 5. Build Rules
+all: prepare $(TARGET)
 
-# Logic: Compile the ROM (no assets yet)
-$(PROJECT_NAME).gb: $(C_FILES)
-	$(CC) -Wa-l -Wl-m -Wl-j -DUSE_SFR_FOR_REG -I/home/christian/tools/gbdk/include -o $(PROJECT_NAME).gb $(C_FILES)
+# Create necessary directories if they don't exist
+prepare:
+	mkdir -p $(OBJDIR) $(BINDIR)
+
+# Logic: Compile the ROM
+# -I$(INCDIR) tells the compiler to look in your new include folder
+$(TARGET): $(C_FILES)
+	$(CC) -I$(INCDIR) -o $(TARGET) $(C_FILES)
+
 # Logic: Cleanup build artifacts
 clean:
-	rm -f *.o *.gb *.ihx *.lst *.map *.noi *.rel *.sym
+	rm -rf $(OBJDIR) $(BINDIR)
+	rm -f *.o *.ihx *.lst *.map *.noi *.rel *.sym
