@@ -1,0 +1,9 @@
+*.o
+*.gb
+*.ihx
+*.lst
+*.map
+*.noi
+*.rel
+*.sym
+player.h

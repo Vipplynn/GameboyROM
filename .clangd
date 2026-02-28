@@ -1,0 +1,7 @@
+Diagnostics:
+  Suppress: '*'
+
+CompileFlags:
+  Add: [-I/home/christian/tools/gbdk/include]
+  Add: -ferror-limit=0
+

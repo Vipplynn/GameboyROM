@@ -1,0 +1,2 @@
+-I/home/christian/tools/gbdk/include
+-DUSE_SFR_FOR_REG
