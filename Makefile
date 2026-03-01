@@ -11,26 +11,41 @@ OBJDIR = obj
 INCDIR = include
 ASSETDIR = assets
 BINDIR = bin
+TOOLS = tools
 
 # 4. Project Files
-PROJECT_NAME = my_game
+PROJECT_NAME = pulse_width
 C_FILES = $(SRCDIR)/main.c
-# This automatically creates the output filename in the bin folder
+# Generated headers that main.c depends on
+GEN_HEADERS = $(INCDIR)/player.h $(INCDIR)/level1.h
 TARGET = $(BINDIR)/$(PROJECT_NAME).gb
 
 # 5. Build Rules
-all: prepare $(TARGET)
+all: prepare $(GEN_HEADERS) $(TARGET)
 
-# Create necessary directories if they don't exist
+# Logic: Generate placeholder image if it's missing to avoid PIL Errors
+$(ASSETDIR)/player.png:
+	@mkdir -p $(ASSETDIR)
+	@$(PYTHON) -c "from PIL import Image; Image.new('RGB', (128, 128), 'white').save('$@')"
+	@echo "Created placeholder asset: $@"
+
+# Logic: Asset Pipeline (PNG -> 2bpp Header)
+$(INCDIR)/player.h: $(ASSETDIR)/player.png $(TOOLS)/png_to_gb.py
+	$(PYTHON) $(TOOLS)/png_to_gb.py $< $@
+
+# Logic: Map Pipeline (JSON -> LZSS Header)
+$(INCDIR)/level1.h: $(ASSETDIR)/level1.json $(TOOLS)/map_packer.py
+	$(PYTHON) $(TOOLS)/map_packer.py $< $@
+
+# Create necessary directories
 prepare:
-	mkdir -p $(OBJDIR) $(BINDIR)
+	@mkdir -p $(OBJDIR) $(BINDIR) $(INCDIR)
 
-# Logic: Compile the ROM
-# -I$(INCDIR) tells the compiler to look in your new include folder
-$(TARGET): $(C_FILES)
-	$(CC) -I$(INCDIR) -o $(TARGET) $(C_FILES)
+# Logic: Compile the ROM (Depends on the generated headers)
+$(TARGET): $(C_FILES) $(GEN_HEADERS)
+	$(CC) -I$(INCDIR) -Wl-m -Wl-j -o $(TARGET) $(C_FILES)
 
-# Logic: Cleanup build artifacts
+# Cleanup
 clean:
 	rm -rf $(OBJDIR) $(BINDIR)
-	rm -f *.o *.ihx *.lst *.map *.noi *.rel *.sym
+	rm -f $(INCDIR)/*.h
